@@ -1,4 +1,5 @@
 aside {
+    grid-area: sidebar; /* nuevo */
     background-color: var(--color-fondo-aside);
     width: 220px;
     flex-shrink: 0;

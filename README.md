@@ -242,3 +242,34 @@ Las Custom Properties centralizan los colores y los espaciados que se repiten en
 Flexbox es lo que le da a la tarjeta su capacidad de adaptarse al contenido. Al aplicar `display: flex`, `flex-direction: column` y `height: 100%`, todas las tarjetas de una misma fila miden exactamente lo mismo, aunque unas tengan más texto que otras. Al darle `flex-grow: 1` a `.card__description`, ese bloque actúa como un resorte invisible: ocupa todo el espacio libre y empuja el precio y el botón de compra hacia el borde inferior, así que quedan alineados en todas las tarjetas sin importar si la descripción es corta o larga. Por último, un pequeño contenedor flex en `.card__price-wrapper`, con `justify-content: space-between` y `align-items: baseline`, coloca el precio de oferta junto al precio original tachado y los alinea sobre la misma línea base, aunque tengan tamaños de letra diferentes.
 
 El resultado es una tarjeta simétrica y resistente: puede recibir textos de cualquier longitud y mantiene siempre la misma estructura, con el botón abajo y los precios bien alineados.
+
+
+# Hallazgos: Grid CSS Avanzado
+
+### 1. ¿Por qué `grid-template-areas` hace el código más legible?
+
+Con `grid-template-areas` el layout se dibuja directamente en el CSS. Mirando el código ya se ve la forma de la página, sin tener que adivinar posiciones:
+
+    grid-template-areas:
+        "header header"
+        "sidebar contenido"
+        "footer footer";
+
+Cada línea es una fila y cada palabra es una zona. Se lee casi como un plano: arriba el header ocupando todo el ancho, en el medio el menú lateral y el contenido, y abajo el footer. Después, cada componente solo necesita decir a qué zona pertenece (`grid-area: header;`). Si en el futuro quiero mover el sidebar a la derecha, solo cambio el orden de las palabras en un lugar, sin tocar el HTML ni los demás archivos. Con Flexbox o con floats habría que usar anchos, márgenes y el orden del HTML para lograr lo mismo, y el resultado no se entiende a simple vista.
+
+### 2. ¿Qué pasa matemáticamente con `auto-fit` y `minmax()`?
+
+La regla es:
+
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+El navegador hace este cálculo cada vez que cambia el ancho de la pantalla:
+
+1. Toma el ancho disponible del contenedor (descontando los `gap`).
+2. Calcula cuántas columnas de mínimo 280px caben (`minmax(280px, ...)`).
+3. Crea esa cantidad de columnas.
+4. Reparte el espacio sobrante en partes iguales entre ellas (`1fr`), así las tarjetas se estiran y no queda un hueco a la derecha.
+
+Ejemplo: con 900px de ancho caben 3 columnas de 280px (840px) y los 60px sobrantes se reparten, así que cada columna queda un poco más ancha. Si la ventana baja a 700px, caben 2 columnas; si baja a 500px, solo 1. Todo esto pasa sin escribir ni una media query.
+
+La diferencia con `auto-fill`: `auto-fill` conserva las columnas vacías que sobran, mientras que `auto-fit` las colapsa y deja que las columnas con contenido ocupen todo el

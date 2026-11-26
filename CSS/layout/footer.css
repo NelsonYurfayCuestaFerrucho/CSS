@@ -1,4 +1,5 @@
 footer {
+    grid-area: footer; /* nuevo */
     background-color: var(--color-fondo-footer);
     padding: var(--espaciado-grande);
     display: flex;
