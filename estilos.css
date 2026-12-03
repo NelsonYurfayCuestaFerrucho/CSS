@@ -33,11 +33,23 @@
 .app-layout {
     display: grid;
     grid-template-areas:
-        "header header"
-        "sidebar contenido"
-        "footer footer";
-    grid-template-rows: auto 1fr auto;
-    grid-template-columns: 250px 1fr;
-    gap: var(--espaciado-grande); /* nuevo */
+        "header"
+        "sidebar"
+        "contenido"
+        "footer";
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: 1fr;
+    gap: var(--espaciado-grande);
     min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+    .app-layout {
+        grid-template-areas:
+            "header header"
+            "sidebar contenido"
+            "footer footer";
+        grid-template-rows: auto 1fr auto;
+        grid-template-columns: 250px 1fr;
+    }
 }

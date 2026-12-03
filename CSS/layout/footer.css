@@ -1,10 +1,14 @@
 footer {
-    grid-area: footer; /* nuevo */
+    grid-area: footer;
     background-color: var(--color-fondo-footer);
-    padding: var(--espaciado-grande);
+    padding: var(--espaciado-medio);   
     display: flex;
-    justify-content: space-around;
+    flex-direction: column;            
+    justify-content: center;
     align-items: center;
+    gap: var(--espaciado-medio);       
+    text-align: center;                
+    font-size: 0.85rem;                /* nuevo: texto más pequeño en móvil */
 }
 
 footer p {
@@ -13,7 +17,9 @@ footer p {
 
 footer ul {
     display: flex;
-    gap: var(--espaciado-medio);
+    flex-wrap: wrap;                   /* nuevo: los enlaces bajan de línea si no caben */
+    justify-content: center;           /* nuevo */
+    gap: var(--espaciado-pequeno) var(--espaciado-medio);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -26,4 +32,13 @@ footer li {
 footer a {
     color: var(--color-acento);
     font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    footer {
+        flex-direction: row;           /* vuelve a la fila */
+        justify-content: space-around;
+        padding: var(--espaciado-grande);
+        font-size: 1rem;
+    }
 }

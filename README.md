@@ -273,3 +273,54 @@ El navegador hace este cálculo cada vez que cambia el ancho de la pantalla:
 Ejemplo: con 900px de ancho caben 3 columnas de 280px (840px) y los 60px sobrantes se reparten, así que cada columna queda un poco más ancha. Si la ventana baja a 700px, caben 2 columnas; si baja a 500px, solo 1. Todo esto pasa sin escribir ni una media query.
 
 La diferencia con `auto-fill`: `auto-fill` conserva las columnas vacías que sobran, mientras que `auto-fit` las colapsa y deja que las columnas con contenido ocupen todo el
+
+# Hallazgos: Mobile First y Media Queries
+
+### 1. ¿Por qué la etiqueta viewport es la llave maestra del diseño responsivo?
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+```
+
+Sin esta etiqueta, los navegadores móviles fingen tener un "monitor virtual" de unos 980px de ancho y luego reducen toda la página para que quepa en la pantalla real. Como el navegador cree que la pantalla mide 980px, mis media queries nunca se activan: un celular de 390px nunca vería la regla `max-width: 700px` ni se saltaría `min-width: 768px`.
+
+Con `width=device-width` el navegador usa el ancho real del dispositivo, y con `initial-scale=1.0` no hace zoom out al cargar. Solo así las media queries evalúan el tamaño verdadero y el diseño responsivo empieza a funcionar. Todo lo demás depende de esta línea.
+
+### 2. Rendimiento: `min-width` (Mobile First) vs `max-width` (Desktop First)
+
+- **Mobile First (`min-width`):** los estilos base son los del celular (una columna, elementos apilados) y las reglas para pantallas grandes se agregan encima. El celular aplica solo los estilos base y casi no tiene que sobrescribir nada.
+- **Desktop First (`max-width`):** los estilos base son los de escritorio, y para el celular hay que deshacer lo anterior (quitar columnas, anchos fijos, `min-height: 100vh`). Esto significa más declaraciones sobrescritas, más trabajo de recálculo de estilos para el CPU del celular y CSS más largo y difícil de mantener. Me pasó con el `aside`: el `width: 220px` y el `max-width: 700px` viejos chocaban con el nuevo `min-width: 768px` y dañaban el rango de 600 a 800px.
+
+**Sobre la red:** en una sola hoja de estilos, el navegador descarga todo el archivo sin importar qué media queries se cumplan, así que la diferencia de red es mínima. La ventaja real de Mobile First es en CPU y mantenimiento. Si el CSS se separa en archivos con `<link media="(min-width: 768px)">`, el navegador puede descargar los de pantallas grandes con menor prioridad, lo que sí ayuda a la red del celular.
+
+### 3. ¿Cómo reorganizaron las Grid Areas el diseño sin mover etiquetas del HTML?
+
+Cada bloque del HTML (`header`, `aside`, `main`, `footer`) tiene asignado un nombre con `grid-area`:
+
+```css
+header { grid-area: header; }
+aside  { grid-area: sidebar; }
+main   { grid-area: contenido; }
+footer { grid-area: footer; }
+```
+
+El contenedor `.app-layout` define dónde va cada nombre con `grid-template-areas`. En móvil, una sola columna:
+
+```css
+grid-template-areas:
+    "header"
+    "sidebar"
+    "contenido"
+    "footer";
+```
+
+Desde 768px, la media query redibuja el mapa en dos columnas:
+
+```css
+grid-template-areas:
+    "header header"
+    "sidebar contenido"
+    "footer footer";
+```
+
+El HTML nunca cambia de orden: lo que cambia es el mapa visual en el CSS. Así separo la **estructura** (HTML) de la **presentación** (CSS), y puedo reorganizar zonas completas de la página solo reescribiendo un texto en el archivo de estilos.

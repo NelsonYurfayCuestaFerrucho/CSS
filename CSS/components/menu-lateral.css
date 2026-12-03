@@ -1,13 +1,15 @@
 aside {
-    grid-area: sidebar; /* nuevo */
+    grid-area: sidebar;
     background-color: var(--color-fondo-aside);
-    width: 220px;
-    flex-shrink: 0;
+    width: auto;                              /* antes: 100% */
+    margin: 0 var(--espaciado-grande);        /* mismo margen lateral que el main */
     padding: var(--espaciado-grande);
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
     gap: var(--espaciado-grande);
+    border: 2px solid var(--color-acento);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 aside h2 {
@@ -43,9 +45,9 @@ aside a:focus {
     outline-offset: 2px;
 }
 
-@media (max-width: 700px) {
+@media (min-width: 768px) {
     aside {
-        width: 100%;
-        min-height: auto;
+        margin: 0;                            /* en escritorio vuelve a pegarse a su columna */
+        align-self: start;                    /* el aside solo mide lo que mide su contenido */
     }
 }

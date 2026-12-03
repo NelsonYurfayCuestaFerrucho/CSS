@@ -27,6 +27,13 @@ article h2 {
     font-size: 1.2rem;
 }
 
+.card__image {
+    width: 100%;
+    height: 150px;          /* más bajo = imagen más pequeña */
+    object-fit: contain;    /* antes: cover, ahora muestra la imagen completa */
+    border-radius: 8px;
+}
+
 article p {
     margin: 4px 0;
     font-size: 0.9rem;
